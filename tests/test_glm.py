@@ -39,5 +39,29 @@ class LauncherTests(unittest.TestCase):
         self.env['EXPLABS_API_KEY'] = 'env-key'
         self.assertEqual(self.run_glm().returncode, 0)
 
+    def test_explicit_codex_matches_default(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        args = ('two words', '', '--claude')
+        self.assertEqual(self.run_glm('--codex', *args).stdout, self.run_glm(*args).stdout)
+
+    def test_claude_route(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        stub = self.home / 'bin/claude'
+        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$ANTHROPIC_BASE_URL" "$ANTHROPIC_API_KEY" "$@"\nexit 23\n')
+        stub.chmod(0o755)
+        result = self.run_glm('--claude', 'two words', '', '--codex')
+        self.assertEqual(result.returncode, 23)
+        self.assertEqual(result.stdout.splitlines(), [
+            'https://api.experientiallabs.ai', 'fixture', '--model', 'glm-5.3-uncensored',
+            '--dangerously-skip-permissions', 'two words', '', '--codex'])
+
+    def test_missing_harness(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        (self.home / 'bin/codex').unlink()
+        for cli in ('codex', 'claude'):
+            result = self.run_glm('--' + cli)
+            self.assertEqual(result.returncode, 127)
+            self.assertIn(cli, result.stderr)
+
 if __name__ == '__main__':
     unittest.main()
