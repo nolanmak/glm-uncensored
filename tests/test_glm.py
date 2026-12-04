@@ -44,6 +44,13 @@ class LauncherTests(unittest.TestCase):
         args = ('two words', '', '--claude')
         self.assertEqual(self.run_glm('--codex', *args).stdout, self.run_glm(*args).stdout)
 
+    def test_codex_receives_glm_identity(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        args = self.run_glm().stdout.splitlines()
+        instruction = next(arg for arg in args if arg.startswith('developer_instructions='))
+        self.assertIn('GLM 5.3 Uncensored', instruction)
+        self.assertIn('glm-5.3-uncensored', instruction)
+
     def test_claude_route(self):
         self.env['EXPLABS_API_KEY'] = 'fixture'
         stub = self.home / 'bin/claude'
@@ -51,7 +58,12 @@ class LauncherTests(unittest.TestCase):
         stub.chmod(0o755)
         result = self.run_glm('--claude', 'two words', '', '--codex')
         self.assertEqual(result.returncode, 23)
-        self.assertEqual(result.stdout.splitlines(), [
+        args = result.stdout.splitlines()
+        index = args.index('--append-system-prompt')
+        self.assertIn('GLM 5.3 Uncensored', args[index + 1])
+        self.assertIn('glm-5.3-uncensored', args[index + 1])
+        del args[index:index + 2]
+        self.assertEqual(args, [
             'https://api.experientiallabs.ai', 'fixture', '--model', 'glm-5.3-uncensored',
             '--dangerously-skip-permissions', 'two words', '', '--codex'])
 
