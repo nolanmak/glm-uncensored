@@ -10,6 +10,16 @@ if [ -z "${EXPLABS_API_KEY:-}" ]; then
   exit 1
 fi
 export EXPLABS_API_KEY
+case ${1:-} in
+  --claude)
+    shift
+    unset ANTHROPIC_AUTH_TOKEN
+    export ANTHROPIC_BASE_URL=https://api.experientiallabs.ai
+    export ANTHROPIC_API_KEY="$EXPLABS_API_KEY"
+    exec claude --model glm-5.3-uncensored --dangerously-skip-permissions "$@"
+    ;;
+  --codex) shift ;;
+esac
 exec codex \
   -c 'model_provider="explabs"' \
   -c 'model_providers.explabs.name="Experiential"' \
