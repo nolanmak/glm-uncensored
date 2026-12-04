@@ -10,17 +10,20 @@ if [ -z "${EXPLABS_API_KEY:-}" ]; then
   exit 1
 fi
 export EXPLABS_API_KEY
+identity="This launcher uses Z.ai GLM 5.3 Uncensored (glm-5.3-uncensored) via Experiential Labs. When asked which model you are, name that model. Describe Codex CLI or Claude Code separately as the harness. Do not infer model identity from harness branding or earlier replies."
 case ${1:-} in
   --claude)
     shift
     unset ANTHROPIC_AUTH_TOKEN
     export ANTHROPIC_BASE_URL=https://api.experientiallabs.ai
     export ANTHROPIC_API_KEY="$EXPLABS_API_KEY"
-    exec claude --model glm-5.3-uncensored --dangerously-skip-permissions "$@"
+    exec claude --model glm-5.3-uncensored --dangerously-skip-permissions \
+      --append-system-prompt "$identity" "$@"
     ;;
   --codex) shift ;;
 esac
 exec codex \
+  -c "developer_instructions=\"$identity\"" \
   -c 'model_provider="explabs"' \
   -c 'model_providers.explabs.name="Experiential"' \
   -c 'model_providers.explabs.base_url="https://api.experientiallabs.ai/v1"' \
