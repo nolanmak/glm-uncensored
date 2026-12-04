@@ -1,10 +1,10 @@
 # GLM Uncensored
 
-Run Experiential Labs' `glm-5.3-uncensored` with the Codex CLI coding agent and your existing Codex configuration, skills, MCP servers, and locally installed commands.
+Run Experiential Labs' `glm-5.3-uncensored` with Codex CLI or Claude Code and the selected CLI’s configuration, skills, MCP servers, and locally installed commands.
 
 ## Requirements
 
-- Codex CLI installed and on `PATH`.
+- Your chosen CLI (Codex or Claude Code) installed and on `PATH`.
 - An Experiential Labs API key and access to `glm-5.3-uncensored`.
 - A POSIX shell.
 
@@ -20,14 +20,25 @@ ln -s "$(pwd)/glm-uncensored/glm" ~/.local/bin/glm
 
 Set `EXPLABS_API_KEY` in your environment, or put `EXPLABS_API_KEY=your-key` in `~/.config/explabs/.env` and restrict the file's permissions with `chmod 600 ~/.config/explabs/.env`. The configuration file is sourced as shell code; only use a file you trust. Never commit the key.
 
-Run `glm` from a project directory. Arguments are passed to Codex, so `glm "explain this project"` starts with a prompt.
+## Usage
 
-**This launcher disables Codex's sandbox and approval prompts.** The agent can run commands and access files and accounts available to your user. Review your provider's data and retention policies before sharing sensitive data. The model and service can still impose their own restrictions.
+From the project directory, run one of these commands.
 
-Your normal Codex configuration is used, but individual MCP servers may need authentication. Availability of app-specific plugins varies outside their host application. Codex and GLM model behavior can differ from other coding agents.
+```sh
+glm                         # Codex, the default
+glm --codex                 # Explicit Codex selection
+glm --claude                # Claude Code
+glm --claude "explain this project"
+```
+
+Put the selector first. The launcher forwards subsequent arguments directly to the CLI. Both routes use the same Experiential Labs key. Codex uses the Responses API and Claude Code uses the Messages API.
+
+Codex runs with its sandbox and approval prompts disabled. Claude Code runs with permission bypass enabled. Each CLI loads its own skills, hooks and MCP configuration and can run installed commands under your user account. MCP servers may need separate authentication. Claude Code reports that claude.ai account connectors are disabled when using API-key authentication.
 
 ## Tests
 
 ```sh
 python3 -m unittest discover -s tests
 ```
+
+On 2026-12-04 a clean local clone passed a live coding check with Codex CLI 0.173.0 (`glm --codex exec`) and Claude Code 2.1.336 (`glm --claude -p`). Each CLI read an input file, added a failing Python test, fixed the function and wrote the computed result. Independent runs confirmed that each new test failed against the original function and passed against the fix. Both read a project skill. The Cloudflare Workers documentation lookup worked with the configured Codex MCP server and with a session-specific HTTP MCP server passed to Claude via `--mcp-config`.
