@@ -1,4 +1,4 @@
-# GLM Codex
+# GLM Uncensored
 
 Run Experiential Labs' `glm-5.3-uncensored` with the Codex CLI coding agent and your existing Codex configuration, skills, MCP servers, and locally installed commands.
 
@@ -13,9 +13,9 @@ Run Experiential Labs' `glm-5.3-uncensored` with the Codex CLI coding agent and 
 Clone this repository, then link the launcher into a directory on your `PATH`:
 
 ```sh
-git clone https://github.com/nolanmak/glm-codex.git
+git clone https://github.com/nolanmak/glm-uncensored.git
 mkdir -p ~/.local/bin
-ln -s "$(pwd)/glm-codex/glm" ~/.local/bin/glm
+ln -s "$(pwd)/glm-uncensored/glm" ~/.local/bin/glm
 ```
 
 Set `EXPLABS_API_KEY` in your environment, or put `EXPLABS_API_KEY=your-key` in `~/.config/explabs/.env` and restrict the file's permissions with `chmod 600 ~/.config/explabs/.env`. The configuration file is sourced as shell code; only use a file you trust. Never commit the key.
