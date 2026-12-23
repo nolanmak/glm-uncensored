@@ -29,5 +29,7 @@ exec codex \
   -c 'model_providers.explabs.base_url="https://api.experientiallabs.ai/v1"' \
   -c 'model_providers.explabs.env_key="EXPLABS_API_KEY"' \
   -c 'model_providers.explabs.wire_api="responses"' \
+  -c 'web_search="disabled"' \
+  -c 'mcp_servers.exa.url="https://mcp.exa.ai/mcp"' \
   -m glm-5.3-uncensored \
   --dangerously-bypass-approvals-and-sandbox "$@"

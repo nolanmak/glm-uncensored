@@ -51,6 +51,18 @@ class LauncherTests(unittest.TestCase):
         self.assertIn('GLM 5.3 Uncensored', instruction)
         self.assertIn('glm-5.3-uncensored', instruction)
 
+    def test_codex_disables_automatic_search_and_adds_search_tool(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        args = self.run_glm().stdout.splitlines()
+        for setting in ('web_search="disabled"', 'mcp_servers.exa.url="https://mcp.exa.ai/mcp"'):
+            self.assertIn(setting, args)
+            self.assertEqual(args[args.index(setting) - 1], '-c')
+
+    def test_user_arguments_follow_search_defaults_so_they_can_override(self):
+        self.env['EXPLABS_API_KEY'] = 'fixture'
+        args = self.run_glm('-c', 'web_search="live"').stdout.splitlines()
+        self.assertGreater(args.index('web_search="live"'), args.index('web_search="disabled"'))
+
     def test_claude_route(self):
         self.env['EXPLABS_API_KEY'] = 'fixture'
         stub = self.home / 'bin/claude'

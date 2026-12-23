@@ -35,6 +35,14 @@ Put the selector first. The launcher forwards subsequent arguments directly to t
 
 Codex runs with its sandbox and approval prompts disabled. Claude Code runs with permission bypass enabled. Each CLI loads its own skills, hooks and MCP configuration and can run installed commands under your user account. MCP servers may need separate authentication. Claude Code reports that claude.ai account connectors are disabled when using API-key authentication.
 
+## Web search in Codex
+
+The launcher sets `web_search="disabled"` and adds [Exa's hosted MCP server](https://mcp.exa.ai/mcp) as `exa`. When Codex offers its built-in search tool, the Experiential Labs gateway searches before GLM answers, using your latest message as the query, whether or not the prompt needs it. With the MCP server, GLM decides when to search and writes its own query.
+
+Exa works without a key, subject to its rate limits. Queries and URLs GLM looks up are sent to Exa. To run without it, use `glm -c 'mcp_servers.exa.enabled=false'`. To restore the gateway's automatic search, use `glm -c 'web_search="live"'`.
+
+These settings apply only to the Codex route, not `glm --claude`.
+
 ## Tests
 
 ```sh
